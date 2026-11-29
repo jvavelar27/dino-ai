@@ -27,6 +27,16 @@ ALTURA_TELA = 400                   # [AJUSTE] altura da janela, em pixels
 FPS = 60                            # [AJUSTE] quadros por segundo (maior = mais fluido)
 TITULO_JOGO = "Dino AI - Confie ou Desvie"   # texto da barra da janela
 Y_CHAO = 320                        # [AJUSTE] altura da linha do chão (0 = topo da tela)
+ESPESSURA_LINHA_CHAO = 2            # [AJUSTE] espessura da linha do chão, em pixels
+
+# Tamanhos das fontes (None = fonte padrão do Pygame, usada em src/jogo.py)
+TAMANHO_FONTE = 28                  # [AJUSTE] textos normais (HUD, menu, fim de jogo)
+TAMANHO_FONTE_GRANDE = 56           # [AJUSTE] títulos ("Dino AI", "Fim de jogo")
+
+# Bolinhas de vida no canto superior direito da HUD
+RAIO_BOLA_VIDA = 10                 # [AJUSTE] raio de cada bolinha, em pixels
+ESPACO_ENTRE_VIDAS = 30             # [AJUSTE] espaçamento e margem direita das bolinhas
+Y_BOLA_VIDA = 28                    # [AJUSTE] altura (eixo Y) das bolinhas na tela
 
 # =============================================================================
 # CORES (R, G, B, de 0 a 255)
@@ -56,12 +66,19 @@ DINO_ALTURA_ABAIXADO = 30           # precisa ser menor que a altura livre sob o
 FORCA_PULO = -15.0                  # [AJUSTE] impulso inicial; mais negativo = pulo mais alto
 GRAVIDADE = 0.8                     # [AJUSTE] queda por quadro; maior = pulo mais curto
 
+# Animação das pernas: a cada quantos pixels percorridos elas alternam
+PIXELS_POR_PASSO = 40               # [AJUSTE] menor = pernas se mexem mais rápido
+
 # =============================================================================
 # OBSTÁCULOS
 # =============================================================================
 TIPO_CACTO = "cacto"                # nomes usados em todo o código para identificar o tipo
 TIPO_PASSARO = "passaro"
 TIPOS_OBSTACULO = (TIPO_CACTO, TIPO_PASSARO)   # tipos que podem ser sorteados
+
+# Chance relativa de cada tipo, na MESMA ordem de TIPOS_OBSTACULO.
+# (1, 1) = 50% cacto e 50% pássaro; (1, 3) = 25% cacto e 75% pássaro.
+PESOS_OBSTACULO = (1, 1)            # [AJUSTE] aumente um número para o tipo aparecer mais
 
 # tipo: (largura, altura, elevação em relação ao chão), em pixels.
 # Pássaro: elevação 35 + altura 25 = fica entre 35 e 60 pixels acima do chão.
@@ -83,6 +100,8 @@ VELOCIDADE_INICIAL = 6.0                 # [AJUSTE] pixels por quadro no começo
 VELOCIDADE_MAXIMA = 13.0                 # [AJUSTE] teto da velocidade (acima disso fica injogável)
 AUMENTO_VELOCIDADE_POR_SEGUNDO = 0.25    # [AJUSTE] quanto o jogo acelera a cada segundo
 PIXELS_POR_PONTO = 10                    # [AJUSTE] a cada 10 pixels percorridos = 1 ponto
+PONTOS_POR_OBSTACULO_DESVIADO = 0        # [AJUSTE] bônus por obstáculo que sai da tela
+                                         # sem colidir (0 = pontuação só por distância)
 
 # =============================================================================
 # ASSISTENTE DE IA SIMULADA
@@ -91,6 +110,8 @@ ACAO_PULAR = "PULAR"                # textos que a IA mostra na tela
 ACAO_ABAIXAR = "ABAIXAR"
 TAXA_ERRO_IA = 0.3                  # [AJUSTE] [TEMA-IA] 0.3 = 30% das recomendações erradas
                                     # (0 = IA perfeita; 1 = IA sempre errada)
+IA_ATIVA_INICIAL = True             # [AJUSTE] [TEMA-IA] True = assistente já ligado ao abrir
+                                    # o jogo; False = jogador liga com a tecla A
 
 # =============================================================================
 # ESTADOS DO JOGO (qual tela está ativa)
