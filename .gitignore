@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Recorde pessoal de cada jogador (gerado ao jogar)
+data/recorde.txt
+
+# Sistema
+.DS_Store
