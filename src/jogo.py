@@ -51,16 +51,26 @@ from src.config import (
     DISTANCIA_MAX_ENTRE_OBSTACULOS,
     DISTANCIA_MIN_ENTRE_OBSTACULOS,
     DISTANCIA_PRIMEIRO_OBSTACULO,
+    ESPESSURA_LINHA_CHAO,
+    ESPACO_ENTRE_VIDAS,
     ESTADO_FIM,
     ESTADO_JOGANDO,
     ESTADO_MENU,
     FPS,
+    IA_ATIVA_INICIAL,
     LARGURA_TELA,
+    PESOS_OBSTACULO,
+    PIXELS_POR_PASSO,
+    PONTOS_POR_OBSTACULO_DESVIADO,
+    RAIO_BOLA_VIDA,
+    TAMANHO_FONTE,
+    TAMANHO_FONTE_GRANDE,
     TIPO_CACTO,
     TIPOS_OBSTACULO,
     TITULO_JOGO,
     VELOCIDADE_INICIAL,
     VIDAS_INICIAIS,
+    Y_BOLA_VIDA,
     Y_CHAO,
 )
 from src.dados import carregar_recorde, salvar_recorde
@@ -88,13 +98,15 @@ class Jogo:
         self.tela = pygame.display.set_mode((LARGURA_TELA, ALTURA_TELA))   # cria a janela
         pygame.display.set_caption(TITULO_JOGO)           # título da janela
         self.relogio = pygame.time.Clock()                # controla a velocidade (FPS)
-        # [TELA] Fontes: None = fonte padrão do Pygame; o número é o tamanho.
-        self.fonte = pygame.font.Font(None, 28)           # textos normais
-        self.fonte_grande = pygame.font.Font(None, 56)    # títulos
+        # [TELA] Fontes: None = fonte padrão do Pygame; os tamanhos vêm de
+        # config.py (TAMANHO_FONTE e TAMANHO_FONTE_GRANDE).
+        self.fonte = pygame.font.Font(None, TAMANHO_FONTE)           # textos normais
+        self.fonte_grande = pygame.font.Font(None, TAMANHO_FONTE_GRANDE)    # títulos
 
         self.caminho_recorde = caminho_recorde
         self.recorde = carregar_recorde(caminho_recorde)  # [ARQUIVO] recorde salvo em disco
-        self.ia_ativa = True                              # [TEMA-IA] assistente ligado
+        # [TEMA-IA] Estado inicial do assistente (config.py: IA_ATIVA_INICIAL)
+        self.ia_ativa = IA_ATIVA_INICIAL
         self.rodando = True                               # False encerra o programa
         self._resetar_partida()                           # cria dino, vidas, pontos...
         self.estado = ESTADO_MENU                         # começa na tela inicial
@@ -109,6 +121,8 @@ class Jogo:
         self.obstaculos = []                              # obstáculos na tela, em ordem de criação
         self.vidas = VIDAS_INICIAIS                       # [REGRA] vidas (começa com 3)
         self.pontos = 0
+        # Bônus acumulado por obstáculos desviados (config.py: PONTOS_POR_OBSTACULO_DESVIADO)
+        self.bonus_pontos = 0
         self.distancia = 0.0                              # pixels percorridos (gera os pontos)
         self.tempo = 0.0                                  # segundos de partida (gera a velocidade)
         self.velocidade = VELOCIDADE_INICIAL
@@ -169,7 +183,8 @@ class Jogo:
         A recomendação é decidida AQUI, uma vez só, e fica guardada no obstáculo.
         Assim ela não "pisca" mudando de ideia enquanto o obstáculo se aproxima.
         """
-        tipo = random.choice(TIPOS_OBSTACULO)             # sorteia cacto ou pássaro
+        # Sorteia cacto ou pássaro com as chances de config.py (PESOS_OBSTACULO)
+        tipo = random.choices(TIPOS_OBSTACULO, weights=PESOS_OBSTACULO)[0]
         errar = ia_vai_errar(random.random())             # sorteia se a IA vai errar
         return Obstaculo(tipo, recomendar_acao(tipo, errar))
 
@@ -193,6 +208,8 @@ class Jogo:
                 self.obstaculos.remove(obstaculo)             # o obstáculo some ao bater
             elif obstaculo.saiu_da_tela():                    # passou pela esquerda
                 self.obstaculos.remove(obstaculo)
+                # Bônus por obstáculo desviado (config.py: PONTOS_POR_OBSTACULO_DESVIADO)
+                self.bonus_pontos += PONTOS_POR_OBSTACULO_DESVIADO
 
     # =========================================================================
     # ATUALIZAÇÃO (um quadro da simulação)
@@ -209,7 +226,8 @@ class Jogo:
         self.tempo += 1 / FPS                             # cada quadro dura 1/FPS segundo
         self.velocidade = calcular_velocidade(self.tempo)         # o jogo acelera com o tempo
         self.distancia += self.velocidade                 # o cenário "anda" nesta velocidade
-        self.pontos = calcular_pontos(self.distancia)     # pontos = distância percorrida
+        # pontos = distância percorrida + bônus por obstáculos desviados
+        self.pontos = calcular_pontos(self.distancia) + self.bonus_pontos
         self._gerar_obstaculos()
         self._mover_obstaculos()
         if fim_de_jogo(self.vidas):                       # acabaram as vidas?
@@ -230,7 +248,9 @@ class Jogo:
 
     def _desenhar_cena(self):
         """[TELA] Desenha o chão, os obstáculos e o dino."""
-        pygame.draw.line(self.tela, COR_TEXTO, (0, Y_CHAO), (LARGURA_TELA, Y_CHAO), 2)
+        # Espessura da linha do chão vem de config.py (ESPESSURA_LINHA_CHAO)
+        pygame.draw.line(self.tela, COR_TEXTO, (0, Y_CHAO), (LARGURA_TELA, Y_CHAO),
+                         ESPESSURA_LINHA_CHAO)
         for obstaculo in self.obstaculos:
             # Cada obstáculo é um retângulo colorido conforme o tipo
             cor = COR_CACTO if obstaculo.tipo == TIPO_CACTO else COR_PASSARO
@@ -245,8 +265,8 @@ class Jogo:
         y pixels do topo. Para mudar o visual, é só ajustar esses números.
         """
         x, y = self.dino.rect.topleft
-        # Alterna as pernas a cada 40 pixels percorridos (só dá passos no chão)
-        passo = self.dino.no_chao() and int(self.distancia // 40) % 2 == 0
+        # Alterna as pernas a cada PIXELS_POR_PASSO percorridos (config.py); só no chão
+        passo = self.dino.no_chao() and int(self.distancia // PIXELS_POR_PASSO) % 2 == 0
 
         def forma(retangulo):
             """Desenha um retângulo (x, y, largura, altura) relativo ao canto do dino."""
@@ -280,10 +300,12 @@ class Jogo:
         self._texto(f"Pontos: {self.pontos}", self.fonte, COR_TEXTO, topleft=(20, 15))
         self._texto(f"Recorde: {self.recorde}", self.fonte, COR_TEXTO, topleft=(20, 42))
         # Uma bolinha por vida: vermelha = restante, cinza = perdida.
-        # As bolinhas ficam no canto superior direito, espaçadas de 30 em 30 pixels.
+        # Posição, espaçamento e raio vêm de config.py (ESPACO_ENTRE_VIDAS,
+        # Y_BOLA_VIDA, RAIO_BOLA_VIDA).
         for i in range(VIDAS_INICIAIS):
             cor = COR_VIDA_CHEIA if i < self.vidas else COR_VIDA_VAZIA
-            pygame.draw.circle(self.tela, cor, (LARGURA_TELA - 30 - i * 30, 28), 10)
+            pos_x = LARGURA_TELA - ESPACO_ENTRE_VIDAS - i * ESPACO_ENTRE_VIDAS
+            pygame.draw.circle(self.tela, cor, (pos_x, Y_BOLA_VIDA), RAIO_BOLA_VIDA)
         # [TEMA-IA] Mensagem do assistente no topo da tela
         if self.ia_ativa:
             alvo = proximo_obstaculo(self.obstaculos, self.dino.rect)
