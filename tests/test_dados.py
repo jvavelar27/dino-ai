@@ -1,4 +1,8 @@
-"""Testes da persistência do recorde (src/dados.py)."""
+"""Testes da persistência do recorde (src/dados.py).
+
+Usam `tmp_path`, uma pasta temporária que o pytest cria e apaga sozinho: assim os
+testes nunca mexem no `data/recorde.txt` verdadeiro do jogo.
+"""
 from src.dados import carregar_recorde, salvar_recorde
 
 

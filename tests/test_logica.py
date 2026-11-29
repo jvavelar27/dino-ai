@@ -1,4 +1,11 @@
-"""Testes das regras puras do jogo (src/logica.py)."""
+"""Testes das regras puras do jogo (src/funcoes.py).
+
+Estes testes não abrem janela nem usam teclado: só chamam funções e conferem o
+resultado. Para adicionar um teste, copie um existente, dê um nome começando
+com `test_` e use `assert` para dizer o que deve acontecer.
+
+Seções do arquivo: pontuação, velocidade, vidas, assistente de IA, próximo obstáculo.
+"""
 import pygame
 
 from src.config import (
@@ -10,7 +17,7 @@ from src.config import (
     VELOCIDADE_INICIAL,
     VELOCIDADE_MAXIMA,
 )
-from src.logica import (
+from src.funcoes import (
     acao_correta,
     calcular_pontos,
     calcular_velocidade,

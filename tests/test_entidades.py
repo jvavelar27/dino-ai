@@ -1,4 +1,10 @@
-"""Testes das entidades (src/entidades.py): Dino e Obstaculo."""
+"""Testes das entidades (src/entidades.py): Dino e Obstaculo.
+
+Seções do arquivo: Dino (pulo e agachar), Obstaculo (movimento) e as regras de
+colisão, que são o motivo de existirem as ações "pular" e "abaixar":
+    cacto   -> só o pulo livra;
+    pássaro -> só abaixar livra (em pé, o dino bate nele).
+"""
 from src.config import (
     ACAO_PULAR,
     DINO_ALTURA_ABAIXADO,

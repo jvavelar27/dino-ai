@@ -1,4 +1,12 @@
-"""Testes da classe Jogo (src/jogo.py): estados, vidas, colisões e recorde."""
+"""Testes da classe Jogo (src/jogo.py): estados, vidas, colisões e recorde.
+
+Como funcionam:
+    - O Pygame roda sem janela (configurado em conftest.py).
+    - A fixture `jogo` entrega um Jogo novo, já em partida, gravando o recorde numa
+      pasta temporária.
+    - `tecla(...)` simula o aperto de uma tecla; `bater_em_cacto(jogo)` coloca um
+      cacto em cima do dino e avança um quadro (custa 1 vida).
+"""
 import pygame
 import pytest
 
